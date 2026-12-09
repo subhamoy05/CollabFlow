@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
+  const [theme, setResolvedTheme] = useState(() => {
     // 1. Check saved preference
     const saved = localStorage.getItem('collabflow_theme');
     if (saved === 'dark' || saved === 'light') {
@@ -24,7 +24,7 @@ export function ThemeProvider({ children }) {
     const handleSystemChange = (e) => {
       const saved = localStorage.getItem('collabflow_theme');
       if (!saved) {
-        setTheme(e.matches ? 'dark' : 'light');
+        setResolvedTheme(e.matches ? 'dark' : 'light');
       }
     };
 
@@ -43,11 +43,15 @@ export function ThemeProvider({ children }) {
       root.classList.add('light');
       root.classList.remove('dark');
     }
-    localStorage.setItem('collabflow_theme', theme);
   }, [theme]);
 
+  const setTheme = (nextTheme) => {
+    localStorage.setItem('collabflow_theme', nextTheme);
+    setResolvedTheme(nextTheme);
+  };
+
   const toggleTheme = () => {
-    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
+    setTheme(theme === 'light' ? 'dark' : 'light');
   };
 
   return (

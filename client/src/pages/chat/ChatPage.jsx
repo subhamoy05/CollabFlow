@@ -205,11 +205,11 @@ export function ChatPage() {
   const typingNames = Array.from(typingUsers.values());
 
   return (
-    <div className="h-[calc(100vh-7rem)] flex rounded-2xl bg-[#171717] border border-white/10 overflow-hidden shadow-2xl">
+    <div className="h-[calc(100vh-7rem)] flex rounded-2xl workspace-fill border border-[var(--workspace-border)] overflow-hidden shadow-2xl">
       {/* Channels/Projects List (Left Sidebar) */}
-      <div className="w-64 border-r border-white/10 flex flex-col bg-[#121212]">
-        <div className="p-3.5 border-b border-white/10">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+      <div className="w-64 border-r border-[var(--workspace-border)] flex flex-col bg-[#121212]">
+        <div className="p-3.5 border-b border-[var(--workspace-border)]">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--workspace-muted)]">
             Project Channels
           </h2>
         </div>
@@ -220,7 +220,7 @@ export function ChatPage() {
               <Spinner size="sm" />
             </div>
           ) : projects.length === 0 ? (
-            <div className="p-4 text-center text-xs text-slate-500">No projects found.</div>
+            <div className="p-4 text-center text-xs text-[var(--workspace-muted)]">No projects found.</div>
           ) : (
             projects.map((proj) => (
               <button
@@ -232,8 +232,8 @@ export function ChatPage() {
                 }}
                 className={`w-full flex items-center justify-between p-2 rounded-xl text-left text-xs transition-colors ${
                   selectedProjectId === proj._id
-                    ? 'bg-[#A31C1B]/15 text-rose-300 border border-[#A31C1B]/30 font-semibold'
-                    : 'text-slate-300 hover:bg-white/5'
+                    ? 'bg-[var(--workspace-accent)]/15 text-rose-300 border border-[var(--workspace-accent)]/30 font-semibold'
+                    : 'text-[var(--workspace-text)] hover:bg-white/5'
                 }`}
               >
                 <div className="flex items-center gap-2 truncate">
@@ -243,7 +243,7 @@ export function ChatPage() {
                   />
                   <span className="truncate">{proj.title}</span>
                 </div>
-                <span className="text-[10px] font-mono text-slate-500 uppercase">{proj.key}</span>
+                <span className="text-[10px] font-mono text-[var(--workspace-muted)] uppercase">{proj.key}</span>
               </button>
             ))
           )}
@@ -251,12 +251,12 @@ export function ChatPage() {
       </div>
 
       {/* Chat Messages and Input Area */}
-      <div className="flex-1 flex flex-col min-w-0 bg-[#171717]">
+      <div className="flex-1 flex flex-col min-w-0 workspace-fill">
         {/* Chat Header */}
-        <div className="h-14 border-b border-white/10 px-5 flex items-center justify-between bg-[#121212]">
+        <div className="h-14 border-b border-[var(--workspace-border)] px-5 flex items-center justify-between bg-[#121212]">
           <div className="flex items-center gap-2.5">
-            <MessageSquare className="w-4 h-4 text-[#A31C1B]" />
-            <h3 className="text-sm font-bold text-slate-100 truncate">
+            <MessageSquare className="w-4 h-4 text-[var(--workspace-accent-text)]" />
+            <h3 className="text-sm font-bold text-[var(--workspace-text)] truncate">
               {selectedProject?.title || 'Select a Channel'}
             </h3>
           </div>
@@ -278,7 +278,7 @@ export function ChatPage() {
               <Spinner size="md" />
             </div>
           ) : messages.length === 0 ? (
-            <div className="py-20 text-center text-xs text-slate-500">
+            <div className="py-20 text-center text-xs text-[var(--workspace-muted)]">
               No messages in this channel yet. Say hello to kick off team collaboration!
             </div>
           ) : (
@@ -297,25 +297,25 @@ export function ChatPage() {
                   <div className="flex-1 overflow-hidden">
                     {/* Sender & timestamp */}
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="font-semibold text-slate-100">
+                      <span className="font-semibold text-[var(--workspace-text)]">
                         {msg.sender?.name || 'Teammate'}
                       </span>
-                      <span className="text-[10px] text-slate-500">
+                      <span className="text-[10px] text-[var(--workspace-muted)]">
                         {new Date(msg.createdAt).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit'
                         })}
                       </span>
                       {msg.isEdited && (
-                        <span className="text-[10px] text-slate-500 italic">(edited)</span>
+                        <span className="text-[10px] text-[var(--workspace-muted)] italic">(edited)</span>
                       )}
                     </div>
 
                     {/* Reply quote preview */}
                     {msg.replyTo && (
-                      <div className="mb-1.5 pl-2 border-l-2 border-[#A31C1B] text-[11px] text-slate-400 line-clamp-1 flex items-center gap-1">
-                        <CornerDownRight className="w-3 h-3 text-[#A31C1B]" />
-                        <strong className="text-slate-200">
+                      <div className="mb-1.5 pl-2 border-l-2 border-[var(--workspace-accent)] text-[11px] text-[var(--workspace-muted)] line-clamp-1 flex items-center gap-1">
+                        <CornerDownRight className="w-3 h-3 text-[var(--workspace-accent-text)]" />
+                        <strong className="text-[var(--workspace-text)]">
                           {msg.replyTo.sender?.name}:
                         </strong>{' '}
                         {msg.replyTo.content}
@@ -330,23 +330,23 @@ export function ChatPage() {
                           value={editText}
                           onChange={(e) => setEditText(e.target.value)}
                           autoFocus
-                          className="flex-1 text-xs rounded-lg bg-[#06110C] border border-[#A31C1B] px-3 py-1.5 text-slate-100 focus:outline-none"
+                          className="flex-1 text-xs rounded-lg workspace-field-fill border border-[var(--workspace-accent)] px-3 py-1.5 text-[var(--workspace-text)] focus:outline-none"
                         />
                         <button
                           onClick={() => handleSaveEdit(msg._id)}
-                          className="p-1.5 bg-[#A31C1B] text-white rounded-lg hover:bg-[#851615] transition-colors"
+                          className="p-1.5 bg-[var(--workspace-accent)] text-white rounded-lg hover:bg-[#851615] transition-colors"
                         >
                           <Check className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => setEditingMessageId(null)}
-                          className="p-1.5 text-slate-400 hover:text-slate-200"
+                          className="p-1.5 text-[var(--workspace-muted)] hover:text-[var(--workspace-text)]"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     ) : (
-                      <p className="text-slate-200 leading-relaxed whitespace-pre-wrap break-words">
+                      <p className="text-[var(--workspace-text)] leading-relaxed whitespace-pre-wrap break-words">
                         {msg.content}
                       </p>
                     )}
@@ -357,7 +357,7 @@ export function ChatPage() {
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
                       <button
                         onClick={() => setReplyTo(msg)}
-                        className="p-1 text-slate-400 hover:text-rose-400"
+                        className="p-1 text-[var(--workspace-muted)] hover:text-rose-400"
                         title="Reply"
                       >
                         <CornerDownRight className="w-3.5 h-3.5" />
@@ -369,14 +369,14 @@ export function ChatPage() {
                               setEditingMessageId(msg._id);
                               setEditText(msg.content);
                             }}
-                            className="p-1 text-slate-400 hover:text-rose-400"
+                            className="p-1 text-[var(--workspace-muted)] hover:text-rose-400"
                             title="Edit"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDeleteMessage(msg._id)}
-                            className="p-1 text-slate-400 hover:text-[#A31C1B]"
+                            className="p-1 text-[var(--workspace-muted)] hover:text-[var(--workspace-accent-text)]"
                             title="Delete"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -392,8 +392,8 @@ export function ChatPage() {
 
           {/* Typing Indicator */}
           {typingNames.length > 0 && (
-            <div className="text-[11px] text-slate-400 italic flex items-center gap-1.5 animate-pulse">
-              <span className="w-2 h-2 rounded-full bg-[#A31C1B] animate-ping inline-block" />
+            <div className="text-[11px] text-[var(--workspace-muted)] italic flex items-center gap-1.5 animate-pulse">
+              <span className="w-2 h-2 rounded-full bg-[var(--workspace-accent)] animate-ping inline-block" />
               <span>
                 {typingNames.join(', ')} {typingNames.length === 1 ? 'is' : 'are'} typing...
               </span>
@@ -404,24 +404,24 @@ export function ChatPage() {
         </div>
 
         {/* Message Input Form */}
-        <div className="p-4 border-t border-white/10 bg-[#121212]">
+        <div className="p-4 border-t border-[var(--workspace-border)] bg-[#121212]">
           {/* Active Reply Banner */}
           {replyTo && (
-            <div className="flex items-center justify-between bg-[#A31C1B]/15 border border-[#A31C1B]/30 px-3 py-1.5 rounded-lg mb-2 text-xs">
+            <div className="flex items-center justify-between bg-[var(--workspace-accent)]/15 border border-[var(--workspace-accent)]/30 px-3 py-1.5 rounded-lg mb-2 text-xs">
               <div className="flex items-center gap-1.5 truncate">
                 <CornerDownRight className="w-3.5 h-3.5 text-rose-400 flex-shrink-0" />
-                <span className="text-slate-400">Replying to</span>
-                <strong className="text-slate-200">
+                <span className="text-[var(--workspace-muted)]">Replying to</span>
+                <strong className="text-[var(--workspace-text)]">
                   {replyTo.sender?.name}:
                 </strong>
-                <span className="text-slate-300 truncate">
+                <span className="text-[var(--workspace-text)] truncate">
                   {replyTo.content}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setReplyTo(null)}
-                className="text-slate-400 hover:text-white ml-2"
+                className="text-[var(--workspace-muted)] hover:text-white ml-2"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -434,7 +434,7 @@ export function ChatPage() {
               placeholder={`Message #${selectedProject?.key || 'channel'}...`}
               value={newMessage}
               onChange={handleInputChange}
-              className="flex-1 text-xs rounded-xl bg-[#06110C] border border-white/10 px-4 py-2.5 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-[#A31C1B] focus:border-[#A31C1B]"
+              className="flex-1 text-xs rounded-xl workspace-field-fill border border-[var(--workspace-border)] px-4 py-2.5 text-[var(--workspace-text)] placeholder:text-[var(--workspace-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--workspace-accent)] focus:border-[var(--workspace-accent)]"
             />
             <Button
               type="submit"

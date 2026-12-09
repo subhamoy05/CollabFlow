@@ -1,17 +1,20 @@
 import React, { useRef, useState, useEffect } from 'react';
 
+const PRIMARY = 'workspace-action-primary';
+const SECONDARY = 'workspace-action-secondary';
+
 const VARIANTS = {
-  primary: 'btn-shimmer bg-[#A31C1B] hover:bg-[#8A1716] text-white shadow-md shadow-[#A31C1B]/25 hover:shadow-[#A31C1B]/40 focus-visible:ring-[#A31C1B]',
-  secondary: 'bg-white dark:bg-[#171717] hover:bg-slate-100 dark:hover:bg-[#222222] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-[#A31C1B]/50 shadow-sm focus-visible:ring-[#A31C1B]',
-  outline: 'border border-[#A31C1B]/80 text-[#A31C1B] dark:text-rose-400 hover:bg-[#A31C1B]/15 hover:text-[#A31C1B] dark:hover:text-white focus-visible:ring-[#A31C1B]',
-  danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm shadow-rose-500/20 focus-visible:ring-rose-500',
-  ghost: 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#171717] hover:text-slate-900 dark:hover:text-white focus-visible:ring-[#A31C1B]',
-  brand: 'btn-shimmer bg-[#A31C1B] hover:bg-[#8A1716] text-white shadow-md shadow-[#A31C1B]/30 hover:shadow-[#A31C1B]/50 focus-visible:ring-[#A31C1B]',
-  gradient: 'btn-shimmer bg-gradient-to-r from-[#A31C1B] via-rose-600 to-amber-600 hover:from-[#8A1716] hover:to-rose-700 text-white shadow-md shadow-[#A31C1B]/30 hover:shadow-[#A31C1B]/50 focus-visible:ring-[#A31C1B]',
-  glass: 'bg-white/70 dark:bg-[#171717]/80 hover:bg-white dark:hover:bg-[#171717] backdrop-blur-md text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 hover:border-[#A31C1B]/50 shadow-sm focus-visible:ring-[#A31C1B]',
-  crimson: 'btn-shimmer bg-[#A31C1B] hover:bg-[#8A1716] text-white shadow-md shadow-[#A31C1B]/30 hover:shadow-[#A31C1B]/50 border border-[#A31C1B]/80 focus-visible:ring-[#A31C1B]',
-  crimsonOutline: 'border border-[#A31C1B]/80 text-[#A31C1B] dark:text-rose-400 hover:bg-[#A31C1B]/15 dark:hover:bg-[#A31C1B]/20 hover:text-slate-950 dark:hover:text-white focus-visible:ring-[#A31C1B]',
-  charcoal: 'bg-slate-100 dark:bg-[#171717] hover:bg-slate-200 dark:hover:bg-[#242424] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-white/10 hover:border-[#A31C1B]/50 shadow-sm focus-visible:ring-[#A31C1B]'
+  primary: PRIMARY,
+  brand: PRIMARY,
+  gradient: PRIMARY,
+  crimson: PRIMARY,
+  secondary: SECONDARY,
+  glass: SECONDARY,
+  charcoal: SECONDARY,
+  outline: SECONDARY,
+  crimsonOutline: SECONDARY,
+  ghost: 'workspace-action-ghost',
+  danger: 'bg-rose-700 hover:bg-rose-800 text-white'
 };
 
 const SIZES = {
@@ -72,6 +75,7 @@ export function Button({
       ref={btnRef}
       type={type}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       onClick={onClick}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -83,7 +87,7 @@ export function Button({
             }
           : undefined
       }
-      className={`inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 select-none ${variantClass} ${sizeClass} ${className}`}
+      className={`inline-flex items-center justify-center font-semibold rounded-lg transition-colors duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 select-none ${variantClass} ${sizeClass} ${className}`}
       {...props}
     >
       {loading ? (

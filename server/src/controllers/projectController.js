@@ -1,3 +1,4 @@
+import { projectVisibility } from '../services/projectVisibility.js';
 import { Project } from '../models/Project.js';
 import { ProjectMembership } from '../models/ProjectMembership.js';
 import { Task } from '../models/Task.js';
@@ -11,16 +12,9 @@ export async function getProjects(req, res, next) {
   try {
     const { organizationId, status, search, sort = '-createdAt', page = 1, limit = 50 } = req.query;
 
-    const query = {};
-
-    // Enforce organization boundary
-    if (organizationId) {
-      query.organization = organizationId;
-    } else if (req.user.role !== ROLES.ADMIN) {
-      // Find user's organizations
-      const userOrgs = await OrganizationMembership.find({ user: req.user._id });
-      query.organization = { $in: userOrgs.map(o => o.organization) };
-    }
+    const visibility = await projectVisibility(req.user);
+    const query = { $and: [visibility] };
+    if (organizationId) query.organization = organizationId;
 
     if (status && status !== 'all') {
       query.status = status;
@@ -34,19 +28,6 @@ export async function getProjects(req, res, next) {
         { title: { $regex: search, $options: 'i' } },
         { key: { $regex: search, $options: 'i' } },
         { description: { $regex: search, $options: 'i' } }
-      ];
-    }
-
-    // Unless Admin, filter private projects to only those where user is member or manager
-    if (req.user.role !== ROLES.ADMIN) {
-      const myMemberships = await ProjectMembership.find({ user: req.user._id });
-      const myProjectIds = myMemberships.map(m => m.project);
-
-      query.$or = [
-        ...(query.$or ? query.$or : []),
-        { isPrivate: false },
-        { manager: req.user._id },
-        { _id: { $in: myProjectIds } }
       ];
     }
 
@@ -407,7 +388,8 @@ export async function removeProjectMember(req, res, next) {
 export async function getProjectActivity(req, res, next) {
   try {
     const activities = await ActivityLog.find({ project: req.project._id })
-      .populate('actor', 'name email avatarUrl')
+      .select('actor action entityType entityId details createdAt')
+      .populate('actor', 'name avatarUrl')
       .sort({ createdAt: -1 })
       .limit(50);
 

@@ -1,12 +1,13 @@
 import React, { useRef, useState, useEffect } from 'react';
 
 export function Card({
+  as: Element = 'div',
   children,
   className = '',
   hover = false,
   tilt = false,
   variant = 'default',
-  shine = true,
+  shine = false,
   onClick,
   ...props
 }) {
@@ -33,7 +34,7 @@ export function Card({
   const baseClasses = 'relative rounded-2xl transition-all duration-300 overflow-hidden';
   
   const variantClasses = {
-    default: 'bg-white/80 dark:bg-[#171717] border border-slate-200/90 dark:border-white/10 shadow-md text-slate-800 dark:text-slate-100',
+    default: 'workspace-panel text-[var(--workspace-text)]',
     glass: 'glass-card backdrop-blur-xl text-slate-800 dark:text-slate-100',
     glow: 'bg-white/90 dark:bg-[#171717] border border-[#A31C1B]/30 dark:border-[#A31C1B]/40 shadow-glow-crimson backdrop-blur-md text-slate-900 dark:text-white',
     crimson: 'bg-white/90 dark:bg-[#171717] border border-[#A31C1B]/40 dark:border-[#A31C1B]/45 shadow-glow-crimson backdrop-blur-xl text-slate-900 dark:text-white',
@@ -41,11 +42,11 @@ export function Card({
   };
 
   const hoverClass = hover
-    ? 'hover:-translate-y-1 hover:shadow-xl dark:hover:shadow-glow-crimson hover:border-[#A31C1B]/50 cursor-pointer'
+    ? 'workspace-card-hover cursor-pointer'
     : '';
 
   return (
-    <div
+    <Element
       ref={cardRef}
       onClick={onClick}
       onMouseMove={handleMouseMove}
@@ -68,6 +69,6 @@ export function Card({
         />
       )}
       <div className="relative z-10">{children}</div>
-    </div>
+    </Element>
   );
 }

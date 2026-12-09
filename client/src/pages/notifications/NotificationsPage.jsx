@@ -35,10 +35,10 @@ export function NotificationsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-            <Bell className="w-5 h-5 text-[#A31C1B]" /> Notifications
+          <h1 className="text-xl font-bold text-[var(--workspace-text)] flex items-center gap-2">
+            <Bell className="w-5 h-5 text-[var(--workspace-accent-text)]" /> Notifications
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
             Real-time updates regarding task assignments, comments, and project invitations.
           </p>
         </div>
@@ -58,13 +58,13 @@ export function NotificationsPage() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-white/10 pb-2">
+      <div className="flex items-center gap-2 border-b border-[var(--workspace-border)] pb-2">
         <button
           onClick={() => setFilter('all')}
           className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
             filter === 'all'
-              ? 'bg-[#A31C1B]/15 text-rose-300 border border-[#A31C1B]/30'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-[var(--workspace-accent)]/15 text-rose-300 border border-[var(--workspace-accent)]/30'
+              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-text)]'
           }`}
         >
           All ({notifications.length})
@@ -73,8 +73,8 @@ export function NotificationsPage() {
           onClick={() => setFilter('unread')}
           className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
             filter === 'unread'
-              ? 'bg-[#A31C1B]/15 text-rose-300 border border-[#A31C1B]/30'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-[var(--workspace-accent)]/15 text-rose-300 border border-[var(--workspace-accent)]/30'
+              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-text)]'
           }`}
         >
           Unread ({unreadCount})
@@ -93,12 +93,12 @@ export function NotificationsPage() {
           }
         />
       ) : (
-        <div className="bg-[#171717] border border-white/10 rounded-2xl overflow-hidden shadow-2xl divide-y divide-white/10">
+        <div className="workspace-fill border border-[var(--workspace-border)] rounded-2xl overflow-hidden shadow-2xl divide-y divide-[var(--workspace-border)]">
           {filtered.map((item) => (
             <div
               key={item._id}
               className={`p-4 flex items-start justify-between gap-4 transition-colors ${
-                !item.isRead ? 'bg-[#A31C1B]/10' : 'hover:bg-white/5'
+                !item.isRead ? 'bg-[var(--workspace-accent)]/10' : 'hover:bg-white/5'
               }`}
             >
               <div
@@ -109,17 +109,17 @@ export function NotificationsPage() {
                 }}
               >
                 <div className="flex items-center gap-2">
-                  <h4 className="text-xs font-bold text-slate-100">
+                  <h4 className="text-xs font-bold text-[var(--workspace-text)]">
                     {item.title}
                   </h4>
                   {!item.isRead && (
-                    <span className="w-2 h-2 rounded-full bg-[#A31C1B] inline-block shadow-glow-crimson" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--workspace-accent)] inline-block shadow-sm" />
                   )}
                 </div>
-                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                <p className="text-xs text-[var(--workspace-text)] mt-1 leading-relaxed">
                   {item.message}
                 </p>
-                <div className="text-[10px] text-slate-400 mt-2 flex items-center gap-2">
+                <div className="text-[10px] text-[var(--workspace-muted)] mt-2 flex items-center gap-2">
                   <span>
                     {new Date(item.createdAt).toLocaleDateString([], {
                       month: 'short',
@@ -140,7 +140,7 @@ export function NotificationsPage() {
                 {!item.isRead && (
                   <button
                     onClick={() => markAsRead(item._id)}
-                    className="p-1.5 text-slate-400 hover:text-rose-300 rounded-lg hover:bg-white/5 transition-colors"
+                    className="p-1.5 text-[var(--workspace-muted)] hover:text-rose-300 rounded-lg hover:bg-white/5 transition-colors"
                     title="Mark as read"
                   >
                     <Check className="w-4 h-4" />
@@ -148,7 +148,7 @@ export function NotificationsPage() {
                 )}
                 <button
                   onClick={() => deleteNotification(item._id)}
-                  className="p-1.5 text-slate-400 hover:text-[#A31C1B] rounded-lg hover:bg-white/5 transition-colors"
+                  className="p-1.5 text-[var(--workspace-muted)] hover:text-[var(--workspace-accent-text)] rounded-lg hover:bg-white/5 transition-colors"
                   title="Delete"
                 >
                   <Trash2 className="w-4 h-4" />

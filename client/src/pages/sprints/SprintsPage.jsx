@@ -109,10 +109,10 @@ export function SprintsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-            <Zap className="w-5 h-5 text-[#A31C1B]" /> Sprints & Iterations
+          <h1 className="text-xl font-bold text-[var(--workspace-text)] flex items-center gap-2">
+            <Zap className="w-5 h-5 text-[var(--workspace-accent-text)]" /> Sprints & Iterations
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
             Plan focused development cycles, burndown objectives, and velocity tracking.
           </p>
         </div>
@@ -121,10 +121,10 @@ export function SprintsPage() {
           <select
             value={selectedProjectId}
             onChange={(e) => setSelectedProjectId(e.target.value)}
-            className="text-xs rounded-xl bg-[#171717] border border-white/10 px-3 py-2 text-slate-100 focus:outline-none focus:ring-1 focus:ring-[#A31C1B] focus:border-[#A31C1B]"
+            className="text-xs rounded-xl workspace-fill border border-[var(--workspace-border)] px-3 py-2 text-[var(--workspace-text)] focus:outline-none focus:ring-1 focus:ring-[var(--workspace-accent)] focus:border-[var(--workspace-accent)]"
           >
             {projects.map((p) => (
-              <option key={p._id} value={p._id} className="bg-[#171717] text-slate-100">
+              <option key={p._id} value={p._id} className="workspace-fill text-[var(--workspace-text)]">
                 {p.title} ({p.key})
               </option>
             ))}
@@ -174,11 +174,11 @@ export function SprintsPage() {
                       </Badge>
                     </div>
                     {sprint.goal && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      <p className="text-xs text-[var(--workspace-muted)] dark:text-slate-400 mt-1">
                         🎯 {sprint.goal}
                       </p>
                     )}
-                    <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-2">
+                    <div className="flex items-center gap-2 text-[11px] text-[var(--workspace-muted)] mt-2">
                       <Calendar className="w-3.5 h-3.5" />
                       <span>
                         {new Date(sprint.startDate).toLocaleDateString()} -{' '}
@@ -212,8 +212,8 @@ export function SprintsPage() {
                 </div>
 
                 {/* Progress bar & Workload breakdown */}
-                <div className="pt-4 border-t border-white/10">
-                  <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5 font-medium">
+                <div className="pt-4 border-t border-[var(--workspace-border)]">
+                  <div className="flex items-center justify-between text-xs text-[var(--workspace-muted)] mb-1.5 font-medium">
                     <span>
                       {stats.completedTasks} of {stats.totalTasks} tasks completed
                     </span>
@@ -221,7 +221,7 @@ export function SprintsPage() {
                   </div>
                   <div className="w-full bg-white/5 rounded-full h-2 overflow-hidden border border-white/5">
                     <div
-                      className="bg-[#A31C1B] shadow-[0_0_8px_rgba(163,28,27,0.5)] h-2 rounded-full transition-all duration-500"
+                      className="bg-[var(--workspace-accent)] shadow-[0_0_8px_rgba(163,28,27,0.5)] h-2 rounded-full transition-all duration-500"
                       style={{ width: `${stats.progress}%` }}
                     />
                   </div>
@@ -241,7 +241,7 @@ export function SprintsPage() {
       >
         <form onSubmit={handleCreateSprint} className="space-y-4">
           {error && (
-            <div className="p-3 rounded-xl bg-[#A31C1B]/20 text-rose-300 text-xs border border-[#A31C1B]/40">
+            <div className="p-3 rounded-xl bg-[var(--workspace-accent)]/20 text-rose-300 text-xs border border-[var(--workspace-accent)]/40">
               {error}
             </div>
           )}
@@ -256,7 +256,7 @@ export function SprintsPage() {
           />
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-[var(--workspace-text)] mb-1.5">
               Sprint Goal
             </label>
             <textarea
@@ -264,13 +264,13 @@ export function SprintsPage() {
               placeholder="What is the objective of this sprint?"
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
-              className="w-full text-xs rounded-xl bg-[#06110C] border border-white/10 p-3 text-slate-100 focus:outline-none focus:ring-1 focus:ring-[#A31C1B] focus:border-[#A31C1B]"
+              className="w-full text-xs rounded-xl workspace-field-fill border border-[var(--workspace-border)] p-3 text-[var(--workspace-text)] focus:outline-none focus:ring-1 focus:ring-[var(--workspace-accent)] focus:border-[var(--workspace-accent)]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--workspace-text)] mb-1.5">
                 Start Date
               </label>
               <input
@@ -278,11 +278,11 @@ export function SprintsPage() {
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 required
-                className="w-full text-xs rounded-lg bg-[#06110C] border border-white/10 px-3 py-2 text-slate-100 focus:outline-none focus:ring-1 focus:ring-[#A31C1B]"
+                className="w-full text-xs rounded-lg workspace-field-fill border border-[var(--workspace-border)] px-3 py-2 text-[var(--workspace-text)] focus:outline-none focus:ring-1 focus:ring-[var(--workspace-accent)]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--workspace-text)] mb-1.5">
                 End Date
               </label>
               <input
@@ -290,12 +290,12 @@ export function SprintsPage() {
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 required
-                className="w-full text-xs rounded-lg bg-[#06110C] border border-white/10 px-3 py-2 text-slate-100 focus:outline-none focus:ring-1 focus:ring-[#A31C1B]"
+                className="w-full text-xs rounded-lg workspace-field-fill border border-[var(--workspace-border)] px-3 py-2 text-[var(--workspace-text)] focus:outline-none focus:ring-1 focus:ring-[var(--workspace-accent)]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/10">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--workspace-border)]">
             <Button variant="secondary" size="sm" onClick={() => setIsCreateModalOpen(false)}>
               Cancel
             </Button>

@@ -5,14 +5,14 @@ import { OrganizationMembership } from '../models/OrganizationMembership.js';
 import { ROLES, ORG_ROLES } from '../config/constants.js';
 import { errorResponse } from '../utils/apiResponse.js';
 
-export function requireProjectAccess(minRole = ROLES.VIEWER) {
+export function requireProjectAccess(minRole = ROLES.VIEWER, resolveProjectId) {
   return async (req, res, next) => {
     try {
       if (!req.user) {
         return errorResponse(res, 'Authentication required.', 401, null, 'UNAUTHENTICATED');
       }
 
-      const projectId = req.params.projectId || req.body.project || req.query.projectId;
+      const projectId = resolveProjectId ? resolveProjectId(req) : (req.params.projectId || req.body?.project || req.query.projectId);
       if (!projectId || !mongoose.Types.ObjectId.isValid(projectId)) {
         return errorResponse(res, 'Valid Project ID is required.', 400, null, 'INVALID_PROJECT_ID');
       }

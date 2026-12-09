@@ -1,8 +1,8 @@
 import api from './api';
 
 export const projectService = {
-  async getProjects(params = {}) {
-    const res = await api.get('/projects', { params });
+  async getProjects(params = {}, { signal } = {}) {
+    const res = await api.get('/projects', { params, signal });
     return res.data;
   },
 

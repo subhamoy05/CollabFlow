@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   FolderKanban,
   Plus,
@@ -10,6 +10,7 @@ import {
   Clock,
   Lock,
   Archive,
+  Star,
   ArrowRight
 } from 'lucide-react';
 import { projectService } from '../../services/projectService';
@@ -37,7 +38,24 @@ const COLOR_PRESETS = [
 export function ProjectsPage() {
   const { currentOrg } = useOrganization();
   const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
   const [projects, setProjects] = useState([]);
+  const [layout, setLayout] = useState('grid');
+  const [sort, setSort] = useState('-updatedAt');
+  const favoriteKey = `collabflow.projects.${user?._id}`;
+  const [favorites, setFavorites] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(favoriteKey)) || []; } catch { return []; }
+  });
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const visibleProjects = favoritesOnly ? projects.filter((project) => favorites.includes(project._id)) : projects;
+
+  function toggleFavorite(projectId) {
+    const updated = favorites.includes(projectId) ? favorites.filter((id) => id !== projectId) : [...favorites, projectId];
+    setFavorites(updated);
+    localStorage.setItem(favoriteKey, JSON.stringify(updated));
+  }
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -53,26 +71,36 @@ export function ProjectsPage() {
   const [isPrivate, setIsPrivate] = useState(false);
   const navigate = useNavigate();
 
-  const loadProjects = async () => {
-    try {
-      setLoading(true);
-      const params = {};
-      if (currentOrg?._id) params.organizationId = currentOrg._id;
-      if (statusFilter !== 'all') params.status = statusFilter;
-      if (search) params.search = search;
-
-      const res = await projectService.getProjects(params);
-      setProjects(res?.data || []);
-    } catch (err) {
-      console.error('Failed to load projects:', err);
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    if (params.get('new') === '1') {
+      setIsCreateModalOpen(true);
+      const next = new URLSearchParams(params);
+      next.delete('new');
+      setParams(next, { replace: true });
     }
-  };
+  }, [params, setParams]);
 
   useEffect(() => {
-    loadProjects();
-  }, [currentOrg, statusFilter, search]);
+    const request = new AbortController();
+    setLoading(true);
+    setLoadError(false);
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await projectService.getProjects({
+          organizationId: currentOrg?._id,
+          status: statusFilter === 'all' ? undefined : statusFilter,
+          search: search.trim() || undefined,
+          sort
+        }, { signal: request.signal });
+        if (!request.signal.aborted) setProjects(response.data ?? []);
+      } catch {
+        if (!request.signal.aborted) setLoadError(true);
+      } finally {
+        if (!request.signal.aborted) setLoading(false);
+      }
+    }, search ? 250 : 0);
+    return () => { window.clearTimeout(timer); request.abort(); };
+  }, [currentOrg?._id, statusFilter, search, sort, retry]);
 
   const handleTitleChange = (val) => {
     setTitle(val);
@@ -119,18 +147,18 @@ export function ProjectsPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto text-slate-100">
+    <div className="space-y-6 max-w-7xl mx-auto text-[var(--workspace-text)]">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-white">
             Projects
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
             Organize work streams, Kanban boards, sprint cycles, and deliverables.
           </p>
         </div>
-        <Button variant="crimson" icon={Plus} size="sm" onClick={() => setIsCreateModalOpen(true)} className="shadow-glow-crimson">
+        <Button variant="crimson" icon={Plus} size="sm" onClick={() => setIsCreateModalOpen(true)} className="shadow-sm">
           New Project
         </Button>
       </div>
@@ -138,20 +166,22 @@ export function ProjectsPage() {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search projects by title, key, or description..."
+            aria-label="Search projects"
+            placeholder="Search by title, key, or description…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl bg-[#171717] border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-[#A31C1B] focus:ring-2 focus:ring-[#A31C1B]/20"
+            className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl workspace-fill border border-[var(--workspace-border)] text-white placeholder:text-[var(--workspace-muted)] focus:outline-none focus:border-[var(--workspace-accent)] focus:ring-2 focus:ring-[var(--workspace-accent)]/20"
           />
         </div>
         <div className="flex items-center gap-2">
           <select
+            aria-label="Filter by project status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs rounded-xl bg-[#171717] border border-white/10 px-3 py-2 text-white focus:outline-none focus:border-[#A31C1B] focus:ring-2 focus:ring-[#A31C1B]/20"
+            className="text-xs rounded-xl workspace-fill border border-[var(--workspace-border)] px-3 py-2 text-white focus:outline-none focus:border-[var(--workspace-accent)] focus:ring-2 focus:ring-[var(--workspace-accent)]/20"
           >
             <option value="all">All Statuses</option>
             <option value="Active">Active</option>
@@ -163,28 +193,47 @@ export function ProjectsPage() {
         </div>
       </div>
 
+      <div className="flow-tools" aria-label="Project display controls">
+        <label>View <select value={layout} onChange={(event) => setLayout(event.target.value)}><option value="grid">Grid</option><option value="list">List</option><option value="compact">Compact</option></select></label>
+        <label>Sort <select value={sort} onChange={(event) => setSort(event.target.value)}><option value="-updatedAt">Recently updated</option><option value="title">Title</option><option value="-createdAt">Newest</option></select></label>
+        <Button variant="secondary" aria-pressed={favoritesOnly} icon={Star} onClick={() => setFavoritesOnly(!favoritesOnly)}>Favorites</Button>
+      </div>
+
       {/* Projects Grid */}
       {loading ? (
         <div className="py-20 flex justify-center">
           <Spinner size="lg" />
         </div>
-      ) : projects.length === 0 ? (
+      ) : loadError ? (
+        <div className="flow-state" role="alert">Projects could not be loaded. <Button variant="secondary" onClick={() => setRetry(retry + 1)}>Try again</Button></div>
+      ) : favoritesOnly && !visibleProjects.length ? (
+        <p className="flow-state">No favorite projects match these filters.</p>
+      ) : visibleProjects.length === 0 ? (
         <EmptyState
           icon={FolderKanban}
-          title="No projects found"
-          description="Create your first project to start organizing team tasks and Kanban workflows."
-          actionLabel="Create Project"
-          onAction={() => setIsCreateModalOpen(true)}
+          title={search || statusFilter !== 'all' ? 'No matching projects' : 'No projects yet'}
+          description={search || statusFilter !== 'all' ? 'Try a different search or clear the filters.' : 'Create a project to organize your team’s tasks.'}
+          actionLabel={search || statusFilter !== 'all' ? 'Clear filters' : 'Create project'}
+          onAction={() => {
+            if (search || statusFilter !== 'all') {
+              setSearch('');
+              setStatusFilter('all');
+            } else {
+              setIsCreateModalOpen(true);
+            }
+          }}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {projects.map((proj) => {
+        <div className={`project-library project-library-${layout}`}>
+          {visibleProjects.map((proj) => {
             const stats = proj.taskStats || { totalTasks: 0, completedTasks: 0, overdueTasks: 0, progress: 0 };
             return (
+              <article className="project-library-item" key={proj._id}>
+              <button type="button" className="project-star" aria-label={`Favorite ${proj.title}`} aria-pressed={favorites.includes(proj._id)} onClick={() => toggleFavorite(proj._id)}><Star size={17} /></button>
               <Card
-                key={proj._id}
+                as={Link}
+                to={`/app/projects/${proj._id}/board`}
                 hover
-                onClick={() => navigate(`/app/projects/${proj._id}/board`)}
                 className="flex flex-col justify-between"
               >
                 <div>
@@ -198,25 +247,25 @@ export function ProjectsPage() {
                         {proj.key}
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-slate-100 line-clamp-1">
+                        <h3 className="text-sm font-bold text-[var(--workspace-text)] line-clamp-1">
                           {proj.title}
                         </h3>
-                        <div className="text-[10px] text-slate-400 font-mono">
-                          {proj.key} {proj.isPrivate && <Lock className="w-2.5 h-2.5 inline ml-1 text-slate-400" />}
+                        <div className="text-[10px] text-[var(--workspace-muted)] font-mono">
+                          {proj.key} {proj.isPrivate && <Lock className="w-2.5 h-2.5 inline ml-1 text-[var(--workspace-muted)]" />}
                         </div>
                       </div>
                     </div>
                     <Badge size="xs">{proj.status}</Badge>
                   </div>
 
-                  <p className="text-xs text-slate-400 line-clamp-2 mb-4 leading-relaxed">
+                  <p className="text-xs text-[var(--workspace-muted)] line-clamp-2 mb-4 leading-relaxed">
                     {proj.description || 'No description provided.'}
                   </p>
                 </div>
 
                 {/* Progress bar and metrics */}
-                <div className="pt-4 border-t border-white/10">
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5 font-medium">
+                <div className="pt-4 border-t border-[var(--workspace-border)]">
+                  <div className="flex items-center justify-between text-[11px] text-[var(--workspace-muted)] mb-1.5 font-medium">
                     <span>Progress ({stats.completedTasks}/{stats.totalTasks} tasks)</span>
                     <span className="font-semibold text-rose-300">
                       {stats.progress}%
@@ -235,7 +284,7 @@ export function ProjectsPage() {
                   <div className="flex items-center justify-between mt-4">
                     <div className="flex items-center gap-2">
                       <Avatar user={proj.manager} size="xs" />
-                      <span className="text-[11px] text-slate-500 truncate max-w-[120px]">
+                      <span className="text-[11px] text-[var(--workspace-muted)] truncate max-w-[120px]">
                         {proj.manager?.name || 'Unassigned'}
                       </span>
                     </div>
@@ -247,6 +296,7 @@ export function ProjectsPage() {
                   </div>
                 </div>
               </Card>
+              </article>
             );
           })}
         </div>
@@ -290,7 +340,7 @@ export function ProjectsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+            <label className="block text-xs font-semibold text-[var(--workspace-text)] mb-1.5">
               Description (Optional)
             </label>
             <textarea
@@ -298,13 +348,13 @@ export function ProjectsPage() {
               placeholder="Provide context regarding the project goals..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full text-xs rounded-xl bg-[#06110C] border border-white/10 p-3 text-white placeholder:text-slate-500 focus:outline-none focus:border-[#A31C1B] focus:ring-2 focus:ring-[#A31C1B]/20"
+              className="w-full text-xs rounded-xl workspace-field-fill border border-[var(--workspace-border)] p-3 text-white placeholder:text-[var(--workspace-muted)] focus:outline-none focus:border-[var(--workspace-accent)] focus:ring-2 focus:ring-[var(--workspace-accent)]/20"
             />
           </div>
 
           {/* Color Preset Selector */}
           <div>
-            <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+            <label className="block text-xs font-semibold text-[var(--workspace-text)] mb-1.5">
               Project Accent Color
             </label>
             <div className="flex items-center gap-2">
@@ -314,7 +364,7 @@ export function ProjectsPage() {
                   key={c}
                   onClick={() => setColor(c)}
                   className={`w-7 h-7 rounded-lg transition-transform ${
-                    color === c ? 'scale-110 ring-2 ring-[#A31C1B] ring-offset-2 ring-offset-[#171717]' : ''
+                    color === c ? 'scale-110 ring-2 ring-[var(--workspace-accent)] ring-offset-2 ring-offset-[#171717]' : ''
                   }`}
                   style={{ backgroundColor: c }}
                 />
@@ -329,14 +379,14 @@ export function ProjectsPage() {
               id="isPrivate"
               checked={isPrivate}
               onChange={(e) => setIsPrivate(e.target.checked)}
-              className="rounded accent-[#A31C1B] w-4 h-4 bg-[#06110C] border-white/10"
+              className="rounded accent-[var(--workspace-accent)] w-4 h-4 workspace-field-fill border-[var(--workspace-border)]"
             />
-            <label htmlFor="isPrivate" className="text-xs text-slate-300 select-none">
+            <label htmlFor="isPrivate" className="text-xs text-[var(--workspace-text)] select-none">
               Make this project private (accessible only to invited members)
             </label>
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-white/10">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--workspace-border)]">
             <Button variant="charcoal" size="sm" onClick={() => setIsCreateModalOpen(false)}>
               Cancel
             </Button>
@@ -346,7 +396,7 @@ export function ProjectsPage() {
               size="sm"
               loading={creating}
               disabled={!title.trim() || !key.trim()}
-              className="shadow-glow-crimson"
+              className="shadow-sm"
             >
               Create Project
             </Button>

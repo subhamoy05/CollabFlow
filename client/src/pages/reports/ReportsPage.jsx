@@ -100,10 +100,10 @@ export function ReportsPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-[#A31C1B]" /> Reports & Analytics
+          <h1 className="text-xl font-bold text-[var(--workspace-text)] flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-[var(--workspace-accent-text)]" /> Reports & Analytics
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
             Real-time project completion velocity, workload distribution, and performance metrics.
           </p>
         </div>
@@ -122,14 +122,14 @@ export function ReportsPage() {
       {/* 4 Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#A31C1B]/15 text-rose-400 border border-[#A31C1B]/30 flex items-center justify-center flex-shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[var(--workspace-accent)]/15 text-rose-400 border border-[var(--workspace-accent)]/30 flex items-center justify-center flex-shrink-0">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-xs font-semibold text-slate-400">
+            <div className="text-xs font-semibold text-[var(--workspace-muted)]">
               Completion Rate
             </div>
-            <div className="text-2xl font-extrabold text-slate-100 mt-0.5">
+            <div className="text-2xl font-extrabold text-[var(--workspace-text)] mt-0.5">
               {metrics.completionRate}%
             </div>
           </div>
@@ -140,24 +140,24 @@ export function ReportsPage() {
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-xs font-semibold text-slate-400">
+            <div className="text-xs font-semibold text-[var(--workspace-muted)]">
               Completed Tasks
             </div>
-            <div className="text-2xl font-extrabold text-slate-100 mt-0.5">
+            <div className="text-2xl font-extrabold text-[var(--workspace-text)] mt-0.5">
               {metrics.completedTasks} / {metrics.totalTasks}
             </div>
           </div>
         </Card>
 
         <Card className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#A31C1B]/20 text-rose-300 border border-[#A31C1B]/40 flex items-center justify-center flex-shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[var(--workspace-accent)]/20 text-rose-300 border border-[var(--workspace-accent)]/40 flex items-center justify-center flex-shrink-0">
             <Clock className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-xs font-semibold text-slate-400">
+            <div className="text-xs font-semibold text-[var(--workspace-muted)]">
               In Progress
             </div>
-            <div className="text-2xl font-extrabold text-slate-100 mt-0.5">
+            <div className="text-2xl font-extrabold text-[var(--workspace-text)] mt-0.5">
               {metrics.inProgressTasks}
             </div>
           </div>
@@ -168,7 +168,7 @@ export function ReportsPage() {
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-xs font-semibold text-slate-400">
+            <div className="text-xs font-semibold text-[var(--workspace-muted)]">
               Overdue Tasks
             </div>
             <div className="text-2xl font-extrabold text-rose-400 mt-0.5">
@@ -182,7 +182,7 @@ export function ReportsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Status Distribution */}
         <Card>
-          <h3 className="text-sm font-bold text-slate-100 mb-4">
+          <h3 className="text-sm font-bold text-[var(--workspace-text)] mb-4">
             Tasks by Status
           </h3>
           <div className="h-64 w-full">
@@ -211,7 +211,7 @@ export function ReportsPage() {
 
         {/* Priority Distribution */}
         <Card>
-          <h3 className="text-sm font-bold text-slate-100 mb-4">
+          <h3 className="text-sm font-bold text-[var(--workspace-text)] mb-4">
             Tasks by Priority
           </h3>
           <div className="h-64 w-full">
@@ -243,21 +243,21 @@ export function ReportsPage() {
       <Card>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-sm font-bold text-slate-100">
+            <h3 className="text-sm font-bold text-[var(--workspace-text)]">
               Team Member Workload
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--workspace-muted)]">
               Task assignment count and delivery status per collaborator.
             </p>
           </div>
         </div>
 
         {memberWorkload.length === 0 ? (
-          <p className="text-xs text-slate-400 italic py-4">No team workload recorded.</p>
+          <p className="text-xs text-[var(--workspace-muted)] italic py-4">No team workload recorded.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#121212] border-b border-white/10 text-slate-400">
+              <thead className="bg-[#121212] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]">
                 <tr>
                   <th className="p-3 font-semibold">Member</th>
                   <th className="p-3 font-semibold text-center">Total Assigned</th>
@@ -266,34 +266,34 @@ export function ReportsPage() {
                   <th className="p-3 font-semibold text-center">Overdue</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-[var(--workspace-border)]">
                 {memberWorkload.map((m) => (
                   <tr key={m.userId} className="hover:bg-white/5 transition-colors">
                     <td className="p-3">
                       <div className="flex items-center gap-2.5">
                         <Avatar name={m.userName} avatarUrl={m.avatarUrl} size="xs" />
                         <div>
-                          <div className="font-semibold text-slate-100">
+                          <div className="font-semibold text-[var(--workspace-text)]">
                             {m.userName}
                           </div>
-                          <div className="text-[10px] text-slate-500">{m.userEmail}</div>
+                          <div className="text-[10px] text-[var(--workspace-muted)]">{m.userEmail}</div>
                         </div>
                       </div>
                     </td>
-                    <td className="p-3 text-center font-bold text-slate-200">
+                    <td className="p-3 text-center font-bold text-[var(--workspace-text)]">
                       {m.totalTasks}
                     </td>
                     <td className="p-3 text-center text-emerald-400 font-semibold">
                       {m.completedTasks}
                     </td>
-                    <td className="p-3 text-center text-slate-400">
+                    <td className="p-3 text-center text-[var(--workspace-muted)]">
                       {m.pendingTasks}
                     </td>
                     <td className="p-3 text-center">
                       {m.overdueTasks > 0 ? (
                         <span className="font-bold text-rose-400">{m.overdueTasks}</span>
                       ) : (
-                        <span className="text-slate-500">0</span>
+                        <span className="text-[var(--workspace-muted)]">0</span>
                       )}
                     </td>
                   </tr>

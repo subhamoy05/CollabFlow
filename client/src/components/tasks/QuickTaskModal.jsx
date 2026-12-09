@@ -7,6 +7,8 @@ import { Button } from '../common/Button';
 
 export function QuickTaskModal({ isOpen, onClose, onTaskCreated }) {
   const [projects, setProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(false);
+  const [projectsError, setProjectsError] = useState(false);
   const [projectId, setProjectId] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -17,23 +19,30 @@ export function QuickTaskModal({ isOpen, onClose, onTaskCreated }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (isOpen) {
-      projectService
-        .getProjects({ limit: 100 })
-        .then((res) => {
-          const list = res?.data || [];
-          setProjects(list);
-          if (list.length > 0 && !projectId) {
-            setProjectId(list[0]._id);
-          }
-        })
-        .catch(console.error);
-    }
-  }, [isOpen, projectId]);
+    if (!isOpen) return;
+    let active = true;
+    setError('');
+    setProjectsLoading(true);
+    setProjectsError(false);
+    projectService.getProjects({ limit: 100 })
+      .then((response) => {
+        if (!active) return;
+        const list = response?.data || [];
+        setProjects(list);
+        setProjectId((selected) => list.some((project) => project._id === selected) ? selected : (list[0]?._id || ''));
+      })
+      .catch(() => {
+        if (active) setProjectsError(true);
+      })
+      .finally(() => {
+        if (active) setProjectsLoading(false);
+      });
+    return () => { active = false; };
+  }, [isOpen]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!title.trim() || !projectId) return;
+    if (!title.trim() || !projectId || projectsLoading || projectsError) return;
 
     try {
       setLoading(true);
@@ -63,27 +72,32 @@ export function QuickTaskModal({ isOpen, onClose, onTaskCreated }) {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Create New Task"
-      description="Quickly capture and assign work to keep momentum moving."
+      title="New task"
+      description="Choose a project and add the task details."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 text-xs rounded-xl bg-[#A31C1B]/20 text-rose-300 border border-[#A31C1B]/50">
+          <div role="alert" className="auth-error">
             {error}
           </div>
         )}
 
         <div>
-          <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+          <label htmlFor="quick-task-project" className="block text-xs font-semibold text-[var(--workspace-text)] mb-1.5">
             Project
           </label>
           <select
+            id="quick-task-project"
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
             required
-            className="w-full text-sm rounded-xl bg-[#06110C] border border-white/10 px-3.5 py-2 text-white focus:outline-none focus:border-[#A31C1B] focus:ring-2 focus:ring-[#A31C1B]/25"
+            disabled={projectsLoading || projectsError || projects.length === 0}
+            className="w-full text-sm rounded-xl workspace-field-fill border border-[var(--workspace-border)] px-3.5 py-2 text-white focus:outline-none focus:border-[var(--workspace-accent)] focus:ring-2 focus:ring-[var(--workspace-accent)]/25"
           >
-            {projects.map((p) => (
+            {(projectsLoading || projectsError || projects.length === 0) && (
+              <option value={projectId}>{projectsLoading ? 'Loading projects…' : projectsError ? 'Unable to load projects' : 'No projects available'}</option>
+            )}
+            {!projectsLoading && !projectsError && projects.map((p) => (
               <option key={p._id} value={p._id}>
                 {p.title} ({p.key})
               </option>
@@ -97,31 +111,33 @@ export function QuickTaskModal({ isOpen, onClose, onTaskCreated }) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
-          autoFocus
+          data-dialog-focus=""
         />
 
         <div>
-          <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+          <label htmlFor="quick-task-description" className="block text-xs font-semibold text-[var(--workspace-text)] mb-1.5">
             Description
           </label>
           <textarea
+            id="quick-task-description"
             rows={3}
             placeholder="Add relevant acceptance criteria or notes..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full text-sm rounded-xl bg-[#06110C] border border-white/10 p-3 text-white placeholder:text-slate-500 focus:outline-none focus:border-[#A31C1B] focus:ring-2 focus:ring-[#A31C1B]/25"
+            className="w-full text-sm rounded-xl workspace-field-fill border border-[var(--workspace-border)] p-3 text-white placeholder:text-[var(--workspace-muted)] focus:outline-none focus:border-[var(--workspace-accent)] focus:ring-2 focus:ring-[var(--workspace-accent)]/25"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+            <label htmlFor="quick-task-priority" className="block text-xs font-semibold text-[var(--workspace-text)] mb-1.5">
               Priority
             </label>
             <select
+              id="quick-task-priority"
               value={priority}
               onChange={(e) => setPriority(e.target.value)}
-              className="w-full text-sm rounded-xl bg-[#06110C] border border-white/10 px-3 py-2 text-white focus:outline-none focus:border-[#A31C1B] focus:ring-2 focus:ring-[#A31C1B]/25"
+              className="w-full text-sm rounded-xl workspace-field-fill border border-[var(--workspace-border)] px-3 py-2 text-white focus:outline-none focus:border-[var(--workspace-accent)] focus:ring-2 focus:ring-[var(--workspace-accent)]/25"
             >
               <option value="Low">Low</option>
               <option value="Medium">Medium</option>
@@ -131,13 +147,14 @@ export function QuickTaskModal({ isOpen, onClose, onTaskCreated }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+            <label htmlFor="quick-task-status" className="block text-xs font-semibold text-[var(--workspace-text)] mb-1.5">
               Status
             </label>
             <select
+              id="quick-task-status"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="w-full text-sm rounded-xl bg-[#06110C] border border-white/10 px-3 py-2 text-white focus:outline-none focus:border-[#A31C1B] focus:ring-2 focus:ring-[#A31C1B]/25"
+              className="w-full text-sm rounded-xl workspace-field-fill border border-[var(--workspace-border)] px-3 py-2 text-white focus:outline-none focus:border-[var(--workspace-accent)] focus:ring-2 focus:ring-[var(--workspace-accent)]/25"
             >
               <option value="Backlog">Backlog</option>
               <option value="Todo">Todo</option>
@@ -148,19 +165,20 @@ export function QuickTaskModal({ isOpen, onClose, onTaskCreated }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+            <label htmlFor="quick-task-due" className="block text-xs font-semibold text-[var(--workspace-text)] mb-1.5">
               Due Date
             </label>
             <input
+              id="quick-task-due"
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full text-sm rounded-xl bg-[#06110C] border border-white/10 px-3 py-2 text-white focus:outline-none focus:border-[#A31C1B] focus:ring-2 focus:ring-[#A31C1B]/25"
+              className="w-full text-sm rounded-xl workspace-field-fill border border-[var(--workspace-border)] px-3 py-2 text-white focus:outline-none focus:border-[var(--workspace-accent)] focus:ring-2 focus:ring-[var(--workspace-accent)]/25"
             />
           </div>
         </div>
 
-        <div className="flex justify-end gap-2.5 pt-3 border-t border-white/10">
+        <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--workspace-border)]">
           <Button variant="charcoal" size="sm" onClick={onClose}>
             Cancel
           </Button>
@@ -169,8 +187,8 @@ export function QuickTaskModal({ isOpen, onClose, onTaskCreated }) {
             variant="crimson"
             size="sm"
             loading={loading}
-            disabled={!title.trim() || !projectId}
-            className="shadow-glow-crimson"
+            disabled={!title.trim() || !projectId || projectsLoading || projectsError}
+            className="shadow-sm"
           >
             Create Task
           </Button>

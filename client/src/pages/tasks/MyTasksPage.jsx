@@ -47,13 +47,13 @@ export function MyTasksPage() {
   }, [statusFilter, priorityFilter, search]);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto text-slate-100">
+    <div className="space-y-6 max-w-7xl mx-auto text-[var(--workspace-text)]">
       {/* Header */}
       <div>
         <h1 className="text-xl font-bold text-white flex items-center gap-2">
-          <CheckSquare className="w-5 h-5 text-[#A31C1B]" /> My Tasks
+          <CheckSquare className="w-5 h-5 text-[var(--workspace-accent-text)]" /> My Tasks
         </h1>
-        <p className="text-xs text-slate-400 mt-0.5">
+        <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
           Work items assigned to you across all authorized project workspaces.
         </p>
       </div>
@@ -61,20 +61,22 @@ export function MyTasksPage() {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search your assigned tasks..."
+            aria-label="Search assigned tasks"
+            placeholder="Search assigned tasks…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl bg-[#171717] border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-[#A31C1B] focus:ring-2 focus:ring-[#A31C1B]/20"
+            className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl workspace-fill border border-[var(--workspace-border)] text-white placeholder:text-[var(--workspace-muted)] focus:outline-none focus:border-[var(--workspace-accent)] focus:ring-2 focus:ring-[var(--workspace-accent)]/20"
           />
         </div>
         <div className="flex items-center gap-2">
           <select
+            aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs rounded-xl bg-[#171717] border border-white/10 px-3 py-2 text-white focus:outline-none focus:border-[#A31C1B] focus:ring-2 focus:ring-[#A31C1B]/20"
+            className="text-xs rounded-xl workspace-fill border border-[var(--workspace-border)] px-3 py-2 text-white focus:outline-none focus:border-[var(--workspace-accent)] focus:ring-2 focus:ring-[var(--workspace-accent)]/20"
           >
             <option value="all">All Statuses</option>
             <option value="Backlog">Backlog</option>
@@ -85,9 +87,10 @@ export function MyTasksPage() {
           </select>
 
           <select
+            aria-label="Filter by priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="text-xs rounded-xl bg-[#171717] border border-white/10 px-3 py-2 text-white focus:outline-none focus:border-[#A31C1B] focus:ring-2 focus:ring-[#A31C1B]/20"
+            className="text-xs rounded-xl workspace-fill border border-[var(--workspace-border)] px-3 py-2 text-white focus:outline-none focus:border-[var(--workspace-accent)] focus:ring-2 focus:ring-[var(--workspace-accent)]/20"
           >
             <option value="all">All Priorities</option>
             <option value="Urgent">Urgent</option>
@@ -110,25 +113,26 @@ export function MyTasksPage() {
           description="You don't have any matching assigned tasks at the moment."
         />
       ) : (
-        <div className="bg-[#171717] border border-white/10 rounded-2xl overflow-hidden shadow-2xl divide-y divide-white/10">
+        <div className="workspace-fill border border-[var(--workspace-border)] rounded-2xl overflow-hidden shadow-2xl divide-y divide-[var(--workspace-border)]">
           {tasks.map((task) => {
             const isOverdue =
               task.dueDate && new Date() > new Date(task.dueDate) && task.status !== 'Done';
             return (
-              <div
+              <button
+                type="button"
                 key={task._id}
                 onClick={() => setSelectedTaskId(task._id)}
-                className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-white/5 cursor-pointer transition-colors"
+                className="workspace-list-link p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-white/5 cursor-pointer transition-colors"
               >
                 <div className="flex items-center gap-3 overflow-hidden">
-                  <span className="font-mono text-xs font-bold text-rose-400 px-2.5 py-0.5 rounded-lg bg-[#06110C] border border-[#A31C1B]/40 flex-shrink-0">
+                  <span className="font-mono text-xs font-bold text-rose-400 px-2.5 py-0.5 rounded-lg workspace-field-fill border border-[var(--workspace-accent)]/40 flex-shrink-0">
                     {task.key}
                   </span>
                   <div className="overflow-hidden">
-                    <div className="text-xs font-semibold text-white truncate">
+                    <div className="text-sm font-semibold text-[var(--workspace-text)] truncate">
                       {task.title}
                     </div>
-                    <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
+                    <div className="flex items-center gap-2 text-[10px] text-[var(--workspace-muted)] mt-0.5">
                       <span>{task.project?.title || 'Project'}</span>
                       {task.dueDate && (
                         <>
@@ -148,7 +152,7 @@ export function MyTasksPage() {
                   <Badge size="xs">{task.status}</Badge>
                   <Badge size="xs">{task.priority}</Badge>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

@@ -1,3 +1,4 @@
+import { projectVisibility } from '../services/projectVisibility.js';
 import { Task } from '../models/Task.js';
 import { Project } from '../models/Project.js';
 import { TaskComment } from '../models/TaskComment.js';
@@ -29,7 +30,11 @@ export async function getTasks(req, res, next) {
 
     const query = {};
 
-    if (projectId) {
+    const visible = await projectVisibility(req.user);
+    if (visible.$or) {
+      const filter = projectId ? { ...visible, _id: projectId } : visible;
+      query.project = { $in: await Project.distinct('_id', filter) };
+    } else if (projectId) {
       query.project = projectId;
     }
 
@@ -63,7 +68,9 @@ export async function getTasks(req, res, next) {
       ];
     }
 
-    const skip = (parseInt(page, 10) - 1) * parseInt(limit, 10);
+    const pageSize = Math.min(200, Math.max(1, Number.parseInt(limit, 10) || 100));
+    const pageNumber = Math.max(1, Number.parseInt(page, 10) || 1);
+    const skip = (pageNumber - 1) * pageSize;
     const total = await Task.countDocuments(query);
 
     const tasks = await Task.find(query)
@@ -73,12 +80,12 @@ export async function getTasks(req, res, next) {
       .populate('sprint', 'name status')
       .sort(sort)
       .skip(skip)
-      .limit(parseInt(limit, 10));
+      .limit(pageSize);
 
     return successResponse(res, tasks, 'Tasks retrieved', 200, {
       total,
-      page: parseInt(page, 10),
-      limit: parseInt(limit, 10)
+      page: pageNumber,
+      limit: pageSize
     });
   } catch (err) {
     next(err);

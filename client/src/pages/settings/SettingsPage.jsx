@@ -77,18 +77,18 @@ export function SettingsPage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       <div>
-        <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-          <Settings className="w-5 h-5 text-[#A31C1B]" /> Account & Workspace Settings
+        <h1 className="text-xl font-bold text-[var(--workspace-text)] flex items-center gap-2">
+          <Settings className="w-5 h-5 text-[var(--workspace-accent-text)]" /> Account & Workspace Settings
         </h1>
-        <p className="text-xs text-slate-400 mt-0.5">
+        <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
           Manage your personal identity, theme appearance, and workspace collaborators.
         </p>
       </div>
 
       {/* Profile Card */}
       <Card className="p-6">
-        <h3 className="text-sm font-bold text-slate-100 mb-4 flex items-center gap-2">
-          <User className="w-4 h-4 text-[#A31C1B]" /> Profile Information
+        <h3 className="text-sm font-bold text-[var(--workspace-text)] mb-4 flex items-center gap-2">
+          <User className="w-4 h-4 text-[var(--workspace-accent-text)]" /> Profile Information
         </h3>
 
         {profileMsg && (
@@ -101,8 +101,8 @@ export function SettingsPage() {
           <div className="flex items-center gap-4 mb-2">
             <Avatar user={{ ...user, avatarUrl }} size="lg" />
             <div className="text-xs">
-              <div className="font-semibold text-slate-100">{user?.name}</div>
-              <div className="text-slate-400">{user?.email}</div>
+              <div className="font-semibold text-[var(--workspace-text)]">{user?.name}</div>
+              <div className="text-[var(--workspace-muted)]">{user?.email}</div>
               <Badge size="xs" className="mt-1">{user?.role}</Badge>
             </div>
           </div>
@@ -132,10 +132,10 @@ export function SettingsPage() {
 
       {/* Theme Appearance Card */}
       <Card className="p-6">
-        <h3 className="text-sm font-bold text-slate-100 mb-2 flex items-center gap-2">
-          <Palette className="w-4 h-4 text-[#A31C1B]" /> Interface Theme
+        <h3 className="text-sm font-bold text-[var(--workspace-text)] mb-2 flex items-center gap-2">
+          <Palette className="w-4 h-4 text-[var(--workspace-accent-text)]" /> Interface Theme
         </h3>
-        <p className="text-xs text-slate-400 mb-4">
+        <p className="text-xs text-[var(--workspace-muted)] mb-4">
           Select your preferred visual style. Your choice is automatically persisted in your browser.
         </p>
 
@@ -145,8 +145,8 @@ export function SettingsPage() {
             onClick={() => setTheme('light')}
             className={`p-3 rounded-xl border text-xs font-semibold flex items-center justify-between transition-colors ${
               theme === 'light'
-                ? 'bg-[#A31C1B]/15 border-[#A31C1B] text-rose-300 shadow-glow-crimson'
-                : 'border-white/10 text-slate-300 hover:bg-white/5'
+                ? 'bg-[var(--workspace-accent)]/15 border-[var(--workspace-accent)] text-rose-300 shadow-sm'
+                : 'border-[var(--workspace-border)] text-[var(--workspace-text)] hover:bg-white/5'
             }`}
           >
             <span>☀️ Light Mode</span>
@@ -158,8 +158,8 @@ export function SettingsPage() {
             onClick={() => setTheme('dark')}
             className={`p-3 rounded-xl border text-xs font-semibold flex items-center justify-between transition-colors ${
               theme === 'dark'
-                ? 'bg-[#A31C1B]/15 border-[#A31C1B] text-rose-300 shadow-glow-crimson'
-                : 'border-white/10 text-slate-300 hover:bg-white/5'
+                ? 'bg-[var(--workspace-accent)]/15 border-[var(--workspace-accent)] text-rose-300 shadow-sm'
+                : 'border-[var(--workspace-border)] text-[var(--workspace-text)] hover:bg-white/5'
             }`}
           >
             <span>🌙 Dark Mode</span>
@@ -171,10 +171,10 @@ export function SettingsPage() {
       {/* Workspace Collaborators Card */}
       {currentOrg && (
         <Card className="p-6">
-          <h3 className="text-sm font-bold text-slate-100 mb-1 flex items-center gap-2">
-            <Building className="w-4 h-4 text-[#A31C1B]" /> Workspace Members ({currentOrg.name})
+          <h3 className="text-sm font-bold text-[var(--workspace-text)] mb-1 flex items-center gap-2">
+            <Building className="w-4 h-4 text-[var(--workspace-accent-text)]" /> Workspace Members ({currentOrg.name})
           </h3>
-          <p className="text-xs text-slate-400 mb-4">
+          <p className="text-xs text-[var(--workspace-muted)] mb-4">
             Invite colleagues by email to collaborate on projects within this workspace.
           </p>
 
@@ -191,16 +191,16 @@ export function SettingsPage() {
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
               required
-              className="flex-1 text-xs rounded-xl bg-[#06110C] border border-white/10 px-3.5 py-2 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-[#A31C1B] focus:border-[#A31C1B]"
+              className="flex-1 text-xs rounded-xl workspace-field-fill border border-[var(--workspace-border)] px-3.5 py-2 text-[var(--workspace-text)] placeholder:text-[var(--workspace-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--workspace-accent)] focus:border-[var(--workspace-accent)]"
             />
             <select
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value)}
-              className="text-xs rounded-xl bg-[#06110C] border border-white/10 px-3 py-2 text-slate-100 focus:outline-none focus:ring-1 focus:ring-[#A31C1B]"
+              className="text-xs rounded-xl workspace-field-fill border border-[var(--workspace-border)] px-3 py-2 text-[var(--workspace-text)] focus:outline-none focus:ring-1 focus:ring-[var(--workspace-accent)]"
             >
-              <option value="Team Member" className="bg-[#171717]">Team Member</option>
-              <option value="Project Manager" className="bg-[#171717]">Project Manager</option>
-              <option value="Viewer" className="bg-[#171717]">Viewer</option>
+              <option value="Team Member" className="workspace-fill">Team Member</option>
+              <option value="Project Manager" className="workspace-fill">Project Manager</option>
+              <option value="Viewer" className="workspace-fill">Viewer</option>
             </select>
             <Button type="submit" variant="crimson" size="sm" icon={Send} loading={inviting}>
               Send Invite
